@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blood Syntax</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="instances.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header><img src="icons/48.png" width="24" height="24" alt="">Blood Syntax</header>
+  <form>
+    <label for="url">Forgejo instance URL</label>
+    <div>
+      <input id="url" type="text" inputmode="url" placeholder="https://git.example.com"
+             spellcheck="false" autocomplete="off" required autofocus>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+  <p role="status">GitHub.com is enabled by default.</p>
+  <ul aria-label="Saved Forgejo instances"></ul>
+</body>
+</html>

@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --line: #8885;
+  --muted: #65656d;
+  --accent: #c31b40;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --muted: #b1b1b9; --accent: #ff657e; }
+}
+body {
+  width: 316px;
+  margin: 0;
+  padding: 16px;
+  background: Canvas;
+  color: CanvasText;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+header, form div, li { display: flex; align-items: center; gap: 8px; }
+header { font-size: 15px; font-weight: 650; margin-bottom: 16px; }
+label { display: block; font-weight: 550; margin-bottom: 6px; }
+input, button { font: inherit; border-radius: 6px; }
+input { flex: 1; min-width: 0; border: 1px solid var(--line); padding: 7px 9px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { cursor: pointer; border: 0; font-weight: 550; }
+form button { padding: 8px 16px; background: #c31b40; color: white; }
+form button:hover { background: #a01534; }
+button:disabled { opacity: .6; cursor: wait; }
+p { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+ul { padding: 0; margin: 0; max-height: 300px; overflow: auto; }
+ul:not(:empty) { margin-top: 12px; }
+li { justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+li span { overflow-wrap: anywhere; }
+li button { color: var(--muted); font-size: 12px; background: transparent; padding: 5px; }
+li button:hover { color: var(--accent); }

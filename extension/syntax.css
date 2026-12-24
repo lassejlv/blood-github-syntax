@@ -21,3 +21,13 @@
 ::highlight(blood-comment) {
   color: var(--prettylights-syntax-comment, #59636e);
 }
+
+/* Forgejo sets color-scheme on the document, including its automatic themes. */
+@supports (color: light-dark(black, white)) {
+  .lines-code .code-inner::highlight(blood-keyword) { color: light-dark(#d73a49, #ff7540); }
+  .lines-code .code-inner::highlight(blood-constant) { color: light-dark(#0550ae, #79c0ff); }
+  .lines-code .code-inner::highlight(blood-function) { color: light-dark(#005cc5, #fabd2f); }
+  .lines-code .code-inner::highlight(blood-type) { color: light-dark(#445588, #ff7b72); }
+  .lines-code .code-inner::highlight(blood-string) { color: light-dark(#106303, #b8bb26); }
+  .lines-code .code-inner::highlight(blood-comment) { color: light-dark(#59636e, #9ba4b5); }
+}

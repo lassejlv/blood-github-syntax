@@ -1,10 +1,15 @@
 (() => {
-  const blobLines = ".react-file-line, td.blob-code[id^=LC] .blob-code-inner";
-  const diffLines = ".diff-text .diff-text-inner, .blob-code-inner[data-code-marker]";
+  const github = location.hostname === "github.com";
+  const blobLines = github ? ".react-file-line, td.blob-code[id^=LC] .blob-code-inner"
+    : ".non-diff-file-content .lines-code .code-inner";
+  const diffLines = github ? ".diff-text .diff-text-inner, .blob-code-inner[data-code-marker]"
+    : ".lines-code .code-inner";
+  const diffTables = github ? "table[data-diff-anchor]" : ".diff-file-box table[data-path]";
+  const hunks = github ? ".diff-hunk-cell, .blob-code-hunk" : ".tag-code .code-inner, .blob-hunk .code-inner";
   const active = new Set();
 
-  // GitHub splits changed words into nested spans. Walk their text in order so
-  // a token can cross spans without replacing any of GitHub's markup.
+  // Diff views split changed words into nested spans. Walk their text in order so
+  // a token can cross spans without replacing the page's markup.
   function paintLine(element, stack, colors) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     let node = walker.nextNode();
@@ -28,20 +33,28 @@
   }
 
   function paintDiff(table, colors) {
-    const path = table.closest("[data-file-type]")?.dataset.fileType ?? table.getAttribute("aria-label");
+    const path = github
+      ? table.closest("[data-file-type]")?.dataset.fileType ?? table.getAttribute("aria-label")
+      : table.dataset.path;
     if (!/\.blood$/i.test(path)) return;
 
     const before = [];
     const after = [];
-    for (const line of table.querySelectorAll(diffLines + ", .diff-hunk-cell, .blob-code-hunk")) {
-      if (line.matches(".diff-hunk-cell, .blob-code-hunk")) {
+    for (const line of table.querySelectorAll(diffLines + ", " + hunks)) {
+      if (line.matches(hunks)) {
         before.length = after.length = 0;
-      } else if (line.dataset.codeMarker === "-" || line.parentElement.matches(".deletion")) {
+        continue;
+      }
+      const cell = line.parentElement;
+      const row = line.closest("tr");
+      if (line.dataset.codeMarker === "-" || cell.matches(".deletion, .lines-code-old, .del-code")) {
         paintLine(line, before, colors);
-      } else if (line.dataset.codeMarker === "+" || line.parentElement.matches(".addition")) {
+      } else if (line.dataset.codeMarker === "+" || cell.matches(".addition, .lines-code-new, .add-code")) {
         paintLine(line, after, colors);
+      } else if (!github && row.matches(".del-code, .add-code")) {
+        paintLine(line, row.matches(".del-code") ? before : after, colors);
       } else {
-        const cells = line.closest("tr").querySelectorAll(diffLines);
+        const cells = row.querySelectorAll(diffLines);
         if (cells.length > 1) {
           paintLine(line, cells[0] === line ? before : after, colors);
         } else {
@@ -61,7 +74,7 @@
       const stack = [];
       for (const line of document.querySelectorAll(blobLines)) paintLine(line, stack, colors);
     } else if (view === "diff") {
-      for (const table of document.querySelectorAll("table[data-diff-anchor]")) paintDiff(table, colors);
+      for (const table of document.querySelectorAll(diffTables)) paintDiff(table, colors);
     }
     for (const key of active) CSS.highlights.delete(key);
     active.clear();
@@ -94,17 +107,35 @@
     }
   });
 
+  let instances = [];
   function navigate() {
     observer.disconnect();
-    const path = location.pathname;
-    if (/^\/[^/]+\/[^/]+\/(?:blob|blame)\/.+\.blood$/i.test(path)) view = "blob";
-    else if (/^\/[^/]+\/[^/]+\/(?:commit|compare|pull)\//.test(path)) view = "diff";
-    else view = null;
+    view = null;
+    if (github) {
+      const path = location.pathname;
+      if (/^\/[^/]+\/[^/]+\/(?:blob|blame)\/.+\.blood$/i.test(path)) view = "blob";
+      else if (/^\/[^/]+\/[^/]+\/(?:commit|compare|pull)\//.test(path)) view = "diff";
+    } else {
+      view = forgejoView(location, instances);
+    }
     if (view) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     if (view || active.size) schedule();
   }
 
   navigation.addEventListener("currententrychange", navigate);
-  document.addEventListener("turbo:load", navigate);
-  navigate();
+  if (github) {
+    document.addEventListener("turbo:load", navigate);
+    navigate();
+  } else {
+    chrome.storage.local.onChanged.addListener(changes => {
+      if (changes.instances) {
+        instances = changes.instances.newValue ?? [];
+        navigate();
+      }
+    });
+    chrome.storage.local.get({ instances: [] }).then(saved => {
+      instances = saved.instances;
+      navigate();
+    });
+  }
 })();
