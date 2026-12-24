@@ -5,7 +5,7 @@ A Manifest V3 extension that colors `.blood` files in GitHub's file viewer, blam
 ## Install
 
 1. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-2. Click **Load unpacked** and select the `extension` directory. If you downloaded the ZIP, extract it first and select the folder containing `manifest.json`.
+2. Click **Load unpacked** and select the repository's `extension` directory.
 3. Refresh any open GitHub tabs and try [a Blood file](https://github.com/anomalyco/blood/blob/dev/examples/easyracer/src/main.blood).
 
 Keep the folder in place. To pick up edits, click the extension's reload button and refresh GitHub.
