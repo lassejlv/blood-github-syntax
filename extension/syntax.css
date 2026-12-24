@@ -1,0 +1,23 @@
+::highlight(blood-keyword) {
+  color: var(--prettylights-syntax-keyword, #cf222e);
+}
+
+::highlight(blood-constant) {
+  color: var(--prettylights-syntax-constant, #0550ae);
+}
+
+::highlight(blood-function) {
+  color: var(--prettylights-syntax-entity, #6639ba);
+}
+
+::highlight(blood-type) {
+  color: var(--prettylights-syntax-variable, #953800);
+}
+
+::highlight(blood-string) {
+  color: var(--prettylights-syntax-string, #0a3069);
+}
+
+::highlight(blood-comment) {
+  color: var(--prettylights-syntax-comment, #59636e);
+}
